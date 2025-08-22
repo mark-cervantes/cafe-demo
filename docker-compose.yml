@@ -1,0 +1,29 @@
+---
+services:
+  cafe-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    container_name: cafe-demo
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.cafe-demo.rule=Host(`cafe-demo1.betamaxgroup.tech`)
+      - traefik.http.routers.cafe-demo.tls=true
+      - traefik.http.routers.cafe-demo.entrypoints=websecure
+      - traefik.http.routers.cafe-demo.tls.certresolver=cloudflare
+      - traefik.http.middlewares.cafe-demo.headers.SSLRedirect=true
+      - traefik.http.middlewares.cafe-demo.headers.STSSeconds=315360000
+      - traefik.http.middlewares.cafe-demo.headers.browserXSSFilter=true
+      - traefik.http.middlewares.cafe-demo.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.cafe-demo.headers.forceSTSHeader=true
+      - traefik.http.middlewares.cafe-demo.headers.SSLHost=betamaxgroup.tech
+      - traefik.http.middlewares.cafe-demo.headers.STSIncludeSubdomains=true
+      - traefik.http.middlewares.cafe-demo.headers.STSPreload=true
+      - traefik.http.routers.cafe-demo.middlewares=cafe-demo@docker
+    networks:
+      - traefik-rproxy
+
+networks:
+  traefik-rproxy:
+    external: true
